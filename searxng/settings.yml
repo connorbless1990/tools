@@ -1,0 +1,30 @@
+use_default_settings: true
+
+server:
+  # No secret_key here on purpose. Set the SEARXNG_SECRET environment
+  # variable (see ../.env.example and ../docker-compose.yml). Without it,
+  # SearXNG runs with the shared placeholder default and refuses to start
+  # in production mode - fail loud instead of shipping a known secret.
+  # Disable bot detection so local API calls never get 429/403.
+  limiter: false
+  public_instance: false
+  image_proxy: false
+
+search:
+  # Enable the JSON API format (disabled by default in SearXNG).
+  formats:
+    - html
+    - json
+  safe_search: 0
+
+engines:
+  - name: google
+    disabled: false
+  - name: duckduckgo
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: brave
+    disabled: false
+  - name: wikipedia
+    disabled: false

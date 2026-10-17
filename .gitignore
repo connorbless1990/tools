@@ -1,0 +1,4 @@
+.venv/
+.crawl4ai/
+__pycache__/
+.env

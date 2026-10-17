@@ -1,0 +1,8 @@
+- insert:
+    - id: mcp-deep-research
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: deep-research
+        transport: stdio
+        command: uv
+        args: ['run', '--directory', './services/research-mcp', 'server.py']

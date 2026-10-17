@@ -1,0 +1,13 @@
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: research-searxng
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./searxng:/etc/searxng
+    environment:
+      - SEARXNG_BASE_URL=http://127.0.0.1:8080/
+      # Set in a local .env file (copy .env.example); never commit real secrets.
+      - SEARXNG_SECRET=${SEARXNG_SECRET}
+    restart: unless-stopped
