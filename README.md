@@ -1,65 +1,51 @@
-# Deep Research MCP Server
+# tools
 
-MCP server for deep market research, mounted into DeepSeek Harness (dsh)
-via a Cordis patch. Bridges two local backends:
+DeepSeek Harness (DSH) **Plugins & Services** for [`connorbless1990/tools`](https://github.com/connorbless1990/tools) — a monorepo of local building blocks that plug into DeepSeek Harness.
 
-| Tool          | Backend                     | Guarantees                                                        |
-|---------------|-----------------------------|-------------------------------------------------------------------|
-| `deep_search` | SearXNG (`127.0.0.1:8080`)  | 10 s hard timeout; returns `[{title, url, snippet, engine}]`       |
-| `deep_crawl`  | Crawl4AI headless Chromium  | 25 s hard wall-clock cap; scripts/styles/base64 stripped; markdown hard-capped at 12 000 chars |
+## Catalog
 
-## Files
+| Path | What it is |
+| --- | --- |
+| [`plugins/tds-context-guard`](plugins/tds-context-guard/README.md) | Context ceiling & random-ping cost guard + one-click new-chat handoff. **Requires [token-disrespector](https://github.com/connorbless1990/token-disrespector) installed & running first**, then add the plugin. |
+| [`services/research-mcp`](services/research-mcp/README.md) | Local Deep Research MCP server — SearXNG + Crawl4AI Docker stack + FastMCP (`deep_search` / `deep_crawl`). |
 
-- `docker-compose.yml` — SearXNG on port 8080
-- `.env.example` — template for the local `.env` (SearXNG secret key)
-- `searxng/settings.yml` — JSON format enabled, safe_search off, engines: google, duckduckgo, bing, brave, wikipedia
-- `server.py` — FastMCP server (stdio)
-- `patch.cordis.yml` — dsh plugin overlay (`@deepseek-ai/dsh-mcp-client`)
-- `requirements.txt` — pinned dependencies
-- `test_validation.py` — self-test (5 checks)
-- `proto_check.py` — protocol-level check (spawns server, calls tools via MCP client)
+## Quick start
 
-## Setup
+### `plugins/tds-context-guard`
 
-```bash
+1. Install and run [token-disrespector](https://github.com/connorbless1990/token-disrespector) first (`tds` proxy + `ctxroom` MCP server writing to `~/.tds`).
+2. Ensure `pnpm` is installed (`npm install -g pnpm`).
+3. In DSH, **Plugins → Add plugin** pointing to `plugins/tds-context-guard/` (or `link:/path/to/tools/plugins/tds-context-guard`).
+
+```sh
+cd plugins/tds-context-guard
+node --test        # 15 tests
+```
+
+### `services/research-mcp`
+
+```sh
 cd services/research-mcp
-
-# 1. Start SearXNG (needs a secret key)
-cp .env.example .env   # then set SEARXNG_SECRET (random hex, see the file)
-docker compose up -d
-
-# 2. Python environment (already built in .venv if you ran the original setup)
+cp .env.example .env                       # set SEARXNG_SECRET (random hex)
+docker compose up -d                       # SearXNG on http://127.0.0.1:8080
 uv venv .venv --python 3.11
 uv pip install --python ./.venv/bin/python -r requirements.txt
 .venv/bin/playwright install chromium
+.venv/bin/python test_validation.py        # 5 functional tests
 ```
 
-## Validate
+Mount into DSH from the **repo root**:
 
-```bash
-cd services/research-mcp
-.venv/bin/python test_validation.py     # 5 functional tests
-uv run python proto_check.py            # real MCP client over stdio
-```
-
-## Launch in dsh
-
-```bash
+```sh
 npx @deepseek-ai/dsh web --patch ./services/research-mcp/patch.cordis.yml
 ```
 
-Requires `uv` on PATH (it is spawned by the dsh MCP client) and the
-SearXNG container running. The patch registers the server as
-`deep-research` with tools `deep_search` and `deep_crawl`.
+## Repository layout
 
-## Behavior notes
-
-- A crawl that fails (DNS, refusal, timeout) returns
-  `{"status": "error" | "timeout", "error": "...", "markdown": ""}` —
-  it never hangs.
-- Crawl4AI's anti-bot heuristic marks pages with <100 bytes of stripped
-  content as blocked; such pages return status `error` with a message.
-- The browser is started lazily on first use and closed on server shutdown.
-- Set `SEARXNG_URL` env var to point `deep_search` at a non-default endpoint.
-- The SearXNG container will not start until `SEARXNG_SECRET` is set in `.env`
-  (the shared placeholder default is rejected in production mode).
+```
+tools/
+├── plugins/
+│   └── tds-context-guard/   # DSH plugin: context ceiling & cold-ping cost guard
+└── services/
+    └── research-mcp/        # Deep Research MCP server (SearXNG + Crawl4AI + FastMCP)
+```

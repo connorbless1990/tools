@@ -2,3 +2,4 @@
 .crawl4ai/
 __pycache__/
 .env
+node_modules/

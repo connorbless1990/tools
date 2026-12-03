@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "TDS context guard",
+    "description": "Warns when a session's context approaches a model's pricing or hard-cap ceiling, estimates cold-ping vs fresh-chat cost, and hands off to a fresh chat with a compact tds pickup prompt."
+  }
+}

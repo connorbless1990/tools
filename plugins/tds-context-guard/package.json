@@ -1,0 +1,38 @@
+{
+  "name": "@connorbless1990/tds-context-guard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Context-ceiling guard for DSH + token-disrespector: warns on cold-ping pricing cliffs and hands off to a fresh chat with a compact tds pickup prompt.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./ceiling-engine": "./ceiling-engine.js",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "ceiling-engine.js",
+    "ceilings.json",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "test"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}
