@@ -1,0 +1,6 @@
+- insert:
+    - id: tds-output-compression
+      name: '@connorbless1990/tds-output-compression'
+      config:
+        mode: demystify-lite
+        tdsHandleGuard: true

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "TDS output compression",
+    "description": "Injects a static output-compression contract (off / demystify-lite / caveman / two-tier) as a KV-cache-stable leading instruction, so a session's output style is locked without churning the cache. Works standalone or paired with token-disrespector and tds-context-guard."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@connorbless1990/tds-output-compression",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Injects a static output-compression contract (off / demystify-lite / caveman / two-tier) as a KV-cache-stable leading instruction for DSH sessions.",
+  "exports": {
+    ".": "./index.js",
+    "./contracts": "./contracts.js",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "contracts.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "test"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" }
+  }
+}
